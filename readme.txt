@@ -1,10 +1,10 @@
-=== Media Upload Replacer ===
+=== Media Continuity ===
 Contributors: silas2209
 Tags: media, replace, upload, bulk, attachments
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 1.0.0
+Stable tag: 1.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -12,7 +12,7 @@ Replace existing media files during upload while preserving their attachment IDs
 
 == Description ==
 
-**Replace multiple files in a single upload.** Unlike media replacement plugins that require opening and replacing each item individually, Media Upload Replacer matches a batch of uploaded filenames to existing media automatically.
+**Replace multiple files in a single upload.** Unlike media replacement plugins that require opening and replacing each item individually, Media Continuity matches a batch of uploaded filenames to existing media automatically.
 
 The plugin works immediately when activated and has no settings page. A unique matching filename replaces the existing file. The attachment ID, title, alt text and existing associations are retained.
 
@@ -38,9 +38,13 @@ The plugin has English source strings and includes a German translation. The dir
 
 == Development ==
 
-See the [development and testing guide on GitHub](https://github.com/silas229/wordpress-media-upload-replacer/blob/main/DEVELOPMENT.md).
+See [DEVELOPMENT.md](DEVELOPMENT.md) for the development and testing guide.
 
 == Changelog ==
+
+= 1.1.0 =
+* Rename the plugin and technical identifiers to Media Continuity.
+* Preserve existing media replacement behavior and attachment identities.
 
 = 1.0.0 =
 * Standalone automatic media replacement including WordPress media and REST media uploads.

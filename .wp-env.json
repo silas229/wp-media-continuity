@@ -5,7 +5,7 @@
   "testsPort": 8898,
   "plugins": [],
   "mappings": {
-    "wp-content/plugins/media-upload-replacer": "."
+    "wp-content/plugins/media-continuity": "."
   },
   "config": {
     "WP_ENVIRONMENT_TYPE": "local",

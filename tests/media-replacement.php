@@ -117,8 +117,8 @@ function replacement_error( callable $callback, string $fragment ): void {
 
 try {
 	ini_set( 'error_log', $test_dir . '/errors.log' );
-	require __DIR__ . '/../includes/class-media-replacement.php';
-	$replacement = new Media_Upload_Replacer();
+	require __DIR__ . '/../includes/class-media-continuity.php';
+	$replacement = new Media_Continuity();
 	$replacement->register();
 	expect_replacement( true, isset( $GLOBALS['replacement_hooks']['wp_handle_upload_prefilter'] ), 'Replacement must run in the standard WordPress uploader' );
 	replacement_attachment( 1, 'BOARD-1.png', 'image/png', array( 'sizes' => array( 'thumbnail' => array( 'file' => 'BOARD-1-150x150.png' ) ) ) );

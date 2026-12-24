@@ -3,8 +3,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-final class Media_Upload_Replacer_Rest extends WP_REST_Attachments_Controller {
-	public function __construct( private Media_Upload_Replacer $replacement ) {
+final class Media_Continuity_Rest extends WP_REST_Attachments_Controller {
+	public function __construct( private Media_Continuity $replacement ) {
 		parent::__construct( 'attachment' );
 	}
 
@@ -35,10 +35,10 @@ final class Media_Upload_Replacer_Rest extends WP_REST_Attachments_Controller {
 			return $result;
 		}
 		if ( 1 !== count( $matches ) ) {
-			return new WP_Error( 'media_replacement_ambiguous', __( 'Multiple media items have this filename. No file was replaced.', 'media-upload-replacer' ), array( 'status' => 409 ) );
+			return new WP_Error( 'media_replacement_ambiguous', __( 'Multiple media items have this filename. No file was replaced.', 'media-continuity' ), array( 'status' => 409 ) );
 		}
 		if ( ! current_user_can( 'upload_files' ) || ! current_user_can( 'edit_post', $matches[0] ) ) {
-			return new WP_Error( 'media_replacement_forbidden', __( 'You are not allowed to replace this media item.', 'media-upload-replacer' ), array( 'status' => 403 ) );
+			return new WP_Error( 'media_replacement_forbidden', __( 'You are not allowed to replace this media item.', 'media-continuity' ), array( 'status' => 403 ) );
 		}
 		$upload = ! empty( $files )
 			? $this->upload_from_file( $files, $headers )
@@ -55,7 +55,7 @@ final class Media_Upload_Replacer_Rest extends WP_REST_Attachments_Controller {
 			}
 			$id = $this->replacement->replace_upload( array( 'name' => $name ), $upload );
 			if ( null === $id ) {
-				throw new RuntimeException( __( 'The media match has changed. Please upload the file again.', 'media-upload-replacer' ) );
+				throw new RuntimeException( __( 'The media match has changed. Please upload the file again.', 'media-continuity' ) );
 			}
 			$request->set_param( 'context', 'edit' );
 			$response = $this->prepare_item_for_response( get_post( $id ), $request );
@@ -64,13 +64,13 @@ final class Media_Upload_Replacer_Rest extends WP_REST_Attachments_Controller {
 			$response->header( 'Location', rest_url( sprintf( '%s/%s/%d', $this->namespace, $this->rest_base, $id ) ) );
 			return $response;
 		} catch ( Throwable $error ) {
-			error_log( 'Media Upload Replacer: ' . $error->getMessage() );
+			error_log( 'Media Continuity: ' . $error->getMessage() );
 			return new WP_Error( 'media_replacement_failed', $error->getMessage(), array( 'status' => 500 ) );
 		} finally {
 			if ( file_exists( $upload['file'] ) ) {
 				wp_delete_file( $upload['file'] );
 				if ( file_exists( $upload['file'] ) ) {
-					error_log( 'Media Upload Replacer: Could not remove temporary file: ' . $upload['file'] );
+					error_log( 'Media Continuity: Could not remove temporary file: ' . $upload['file'] );
 				}
 			}
 		}

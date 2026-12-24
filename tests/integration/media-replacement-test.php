@@ -3,16 +3,16 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-final class Media_Upload_Replacer_Integration_Test extends WP_UnitTestCase {
-	private Media_Upload_Replacer $replacement;
+final class Media_Continuity_Integration_Test extends WP_UnitTestCase {
+	private Media_Continuity $replacement;
 	private array $attachments = array();
 	private Closure $upload_filter;
 
 	public function set_up(): void {
 		parent::set_up();
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
-		$this->replacement = new Media_Upload_Replacer();
-		$subdir = '/media-upload-replacer-tests-' . wp_generate_uuid4();
+		$this->replacement = new Media_Continuity();
+		$subdir = '/media-continuity-tests-' . wp_generate_uuid4();
 		$this->upload_filter = static function ( array $uploads ) use ( $subdir ): array {
 			$uploads['subdir'] = $subdir;
 			$uploads['path'] = $uploads['basedir'] . $subdir;

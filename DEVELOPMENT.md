@@ -1,7 +1,5 @@
 # Development
 
-[![WordPress-Tests](https://github.com/silas229/wordpress-media-upload-replacer/actions/workflows/tests.yml/badge.svg)](https://github.com/silas229/wordpress-media-upload-replacer/actions/workflows/tests.yml)
-
 ## Automated WordPress tests
 
 Install Node.js 22.13 or newer and start Docker. From the plugin directory, run:
@@ -15,7 +13,7 @@ npm run env:stop
 
 Composer runs inside the test container, so no local PHP/Composer installation is required. Development dependencies are locked in `package-lock.json` and `composer.lock`.
 
-The repository is explicitly mounted at `wp-content/plugins/media-upload-replacer` in both wp-env installations, regardless of the checkout directory name. `npm run env:start` activates the mapped plugin in the HTTP test instance before installing the test dependencies.
+The repository is explicitly mounted at `wp-content/plugins/media-continuity` in both wp-env installations, regardless of the checkout directory name. `npm run env:start` activates the mapped plugin in the HTTP test instance before installing the test dependencies.
 
 The suite keeps the three standalone checks and adds:
 
@@ -67,13 +65,13 @@ The setup follows the [WordPress PHPUnit testing guide](https://developer.wordpr
 Regenerate the translation template and German MO file with WP-CLI:
 
 ```sh
-wp i18n make-pot . languages/media-upload-replacer.pot --domain=media-upload-replacer --exclude=tests,vendor,node_modules --skip-js
-wp i18n make-mo languages/media-upload-replacer-de_DE.po
+wp i18n make-pot . languages/media-continuity.pot --domain=media-continuity --exclude=tests,vendor,node_modules --skip-js
+wp i18n make-mo languages/media-continuity-de_DE.po
 ```
 
 ## Release packages and directory assets
 
-Include only the main plugin PHP file, `readme.txt`, `includes/` and `languages/` in the plugin ZIP, inside a single `media-upload-replacer/` directory.
+Include only the main plugin PHP file, `readme.txt`, `includes/` and `languages/` in the plugin ZIP, inside a single `media-continuity/` directory.
 
 Exclude development material: `tests/`, `.git/`, `assets/backup/`, `node_modules/`, `vendor/`, `.github/`, `.wp-env*.json`, `package*.json`, `composer.*`, `phpunit.xml.dist`, test reports and this guide.
 

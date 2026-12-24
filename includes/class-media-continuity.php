@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Preserves attachment identity when replacing an uploaded file.
  */
-final class Media_Upload_Replacer {
+final class Media_Continuity {
 	/**
 	 * Prevents recursion while WordPress validates and stages the replacement.
 	 *
@@ -57,7 +57,7 @@ final class Media_Upload_Replacer {
 		try {
 			$attachment_id = $this->replace_upload( $file );
 		} catch ( Throwable $error ) {
-			error_log( 'Media Upload Replacer: ' . $error->getMessage() );
+			error_log( 'Media Continuity: ' . $error->getMessage() );
 			$file['error'] = $error->getMessage();
 			return $file;
 		}
@@ -76,8 +76,8 @@ final class Media_Upload_Replacer {
 		}
 		$attachment = wp_prepare_attachment_for_js( $attachment_id );
 		if ( ! $attachment ) {
-			$file['error'] = __( 'The file was replaced, but the media response could not be created. Please reload the media library.', 'media-upload-replacer' );
-			error_log( 'Media Upload Replacer: ' . $file['error'] . ' Attachment ID: ' . $attachment_id );
+			$file['error'] = __( 'The file was replaced, but the media response could not be created. Please reload the media library.', 'media-continuity' );
+			error_log( 'Media Continuity: ' . $file['error'] . ' Attachment ID: ' . $attachment_id );
 			return $file;
 		}
 		wp_send_json_success( $attachment );
@@ -98,11 +98,11 @@ final class Media_Upload_Replacer {
 			return null;
 		}
 		if ( 1 !== count( $matches ) ) {
-			throw new RuntimeException( __( 'Multiple media items have this filename. No file was replaced.', 'media-upload-replacer' ) );
+			throw new RuntimeException( __( 'Multiple media items have this filename. No file was replaced.', 'media-continuity' ) );
 		}
 		$attachment_id = $matches[0];
 		if ( ! current_user_can( 'upload_files' ) || ! current_user_can( 'edit_post', $attachment_id ) ) {
-			throw new RuntimeException( __( 'You are not allowed to replace this media item.', 'media-upload-replacer' ) );
+			throw new RuntimeException( __( 'You are not allowed to replace this media item.', 'media-continuity' ) );
 		}
 		$filesystem = $this->filesystem();
 		$metadata   = wp_get_attachment_metadata( $attachment_id, true );
@@ -114,11 +114,11 @@ final class Media_Upload_Replacer {
 		// phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Report lock failures as upload errors.
 		$lock = @fopen( $target, 'rb' );
 		if ( false === $lock ) {
-			throw new RuntimeException( __( 'The existing file could not be locked.', 'media-upload-replacer' ) );
+			throw new RuntimeException( __( 'The existing file could not be locked.', 'media-continuity' ) );
 		}
 		if ( ! flock( $lock, LOCK_EX | LOCK_NB ) ) {
 			fclose( $lock );
-			throw new RuntimeException( __( 'This file is already being replaced. Please upload it again later.', 'media-upload-replacer' ) );
+			throw new RuntimeException( __( 'This file is already being replaced. Please upload it again later.', 'media-continuity' ) );
 		}
 
 		$staged         = '';
@@ -128,7 +128,7 @@ final class Media_Upload_Replacer {
 		try {
 			clean_post_cache( $attachment_id );
 			if ( array( $attachment_id ) !== $this->find_attachments( $filename ) ) {
-				throw new RuntimeException( __( 'The media match has changed. Please upload the file again.', 'media-upload-replacer' ) );
+				throw new RuntimeException( __( 'The media match has changed. Please upload the file again.', 'media-continuity' ) );
 			}
 			$old_meta = array();
 			foreach ( array( '_wp_attached_file', '_wp_attachment_metadata', '_wp_attachment_backup_sizes' ) as $key ) {
@@ -138,7 +138,7 @@ final class Media_Upload_Replacer {
 			$attached       = $this->local_file( get_attached_file( $attachment_id, true ) );
 			$current_target = empty( $metadata['original_image'] ) ? $attached : $this->local_file( dirname( $attached ) . '/' . $metadata['original_image'] );
 			if ( $target !== $current_target ) {
-				throw new RuntimeException( __( 'The media file has changed. Please upload it again.', 'media-upload-replacer' ) );
+				throw new RuntimeException( __( 'The media file has changed. Please upload it again.', 'media-continuity' ) );
 			}
 			if ( null === $staged_upload ) {
 				$this->uploading = true;
@@ -155,27 +155,27 @@ final class Media_Upload_Replacer {
 			}
 			$staged = $this->local_file( $upload['file'] );
 			if ( get_post_mime_type( $attachment_id ) !== $upload['type'] ) {
-				throw new RuntimeException( __( 'The file type does not match the existing media item.', 'media-upload-replacer' ) );
+				throw new RuntimeException( __( 'The file type does not match the existing media item.', 'media-continuity' ) );
 			}
 			foreach ( $this->attachment_files( $attached, $metadata, $old_meta['_wp_attachment_backup_sizes'] ) as $path ) {
 				$backup = wp_tempnam( basename( $path ) );
 				if ( ! $backup ) {
-					throw new RuntimeException( __( 'A backup for the existing media files could not be created.', 'media-upload-replacer' ) );
+					throw new RuntimeException( __( 'A backup for the existing media files could not be created.', 'media-continuity' ) );
 				}
 				$backups[ $path ] = $backup;
 				if ( ! $filesystem->copy( $path, $backup, true ) ) {
-					throw new RuntimeException( __( 'The existing media files could not be backed up.', 'media-upload-replacer' ) );
+					throw new RuntimeException( __( 'The existing media files could not be backed up.', 'media-continuity' ) );
 				}
 			}
 			$changed = true;
 			if ( ! $filesystem->copy( $staged, $target, true ) ) {
-				throw new RuntimeException( __( 'The existing media file could not be replaced.', 'media-upload-replacer' ) );
+				throw new RuntimeException( __( 'The existing media file could not be replaced.', 'media-continuity' ) );
 			}
 			clearstatcache( true, $target );
 			update_attached_file( $attachment_id, $target );
 			foreach ( array_keys( $backups ) as $path ) {
 				if ( $target !== $path && ! $filesystem->delete( $path ) ) {
-					throw new RuntimeException( __( 'Old image sizes could not be removed before regeneration.', 'media-upload-replacer' ) );
+					throw new RuntimeException( __( 'Old image sizes could not be removed before regeneration.', 'media-continuity' ) );
 				}
 			}
 			$expected_sizes = array();
@@ -196,14 +196,14 @@ final class Media_Upload_Replacer {
 				remove_filter( 'intermediate_image_sizes_advanced', $capture_sizes, PHP_INT_MAX );
 			}
 			if ( wp_attachment_is_image( $attachment_id ) && ( empty( $new_metadata['width'] ) || empty( $new_metadata['height'] ) ) ) {
-				throw new RuntimeException( __( 'The image metadata could not be regenerated.', 'media-upload-replacer' ) );
+				throw new RuntimeException( __( 'The image metadata could not be regenerated.', 'media-continuity' ) );
 			}
 			if ( array_diff_key( $expected_sizes, $new_metadata['sizes'] ?? array() ) ) {
-				throw new RuntimeException( __( 'Not all required image sizes could be regenerated.', 'media-upload-replacer' ) );
+				throw new RuntimeException( __( 'Not all required image sizes could be regenerated.', 'media-continuity' ) );
 			}
 			wp_update_attachment_metadata( $attachment_id, $new_metadata );
 			if ( wp_get_attachment_metadata( $attachment_id, true ) !== $new_metadata ) {
-				throw new RuntimeException( __( 'The new media metadata could not be saved.', 'media-upload-replacer' ) );
+				throw new RuntimeException( __( 'The new media metadata could not be saved.', 'media-continuity' ) );
 			}
 			delete_post_meta( $attachment_id, '_wp_attachment_backup_sizes' );
 			clean_post_cache( $attachment_id );
@@ -228,14 +228,14 @@ final class Media_Upload_Replacer {
 				clean_post_cache( $attachment_id );
 			}
 			if ( $restore_failed ) {
-				error_log( 'Media Upload Replacer: Rollback failed for attachment ' . $attachment_id . '. Backups: ' . wp_json_encode( $backups ) );
-				throw new RuntimeException( $error->getMessage() . ' ' . __( 'The restore was incomplete. Backups have been retained; please check the error log.', 'media-upload-replacer' ), 0, $error );
+				error_log( 'Media Continuity: Rollback failed for attachment ' . $attachment_id . '. Backups: ' . wp_json_encode( $backups ) );
+				throw new RuntimeException( $error->getMessage() . ' ' . __( 'The restore was incomplete. Backups have been retained; please check the error log.', 'media-continuity' ), 0, $error );
 			}
 			throw $error;
 		} finally {
 			foreach ( array_merge( $restore_failed ? array() : array_values( $backups ), '' === $staged ? array() : array( $staged ) ) as $temporary ) {
 				if ( ! $filesystem->delete( $temporary ) ) {
-					error_log( 'Media Upload Replacer: Could not remove temporary file: ' . $temporary );
+					error_log( 'Media Continuity: Could not remove temporary file: ' . $temporary );
 				}
 			}
 			flock( $lock, LOCK_UN );
@@ -252,7 +252,7 @@ final class Media_Upload_Replacer {
 	 */
 	public function find_attachments( string $filename ): array {
 		if ( '' === $filename ) {
-			throw new RuntimeException( __( 'The upload does not contain a valid filename.', 'media-upload-replacer' ) );
+			throw new RuntimeException( __( 'The upload does not contain a valid filename.', 'media-continuity' ) );
 		}
 		$ids     = get_posts(
 			array(
@@ -300,7 +300,7 @@ final class Media_Upload_Replacer {
 		$resolved = realpath( $path );
 		if ( false === $root || false === $resolved || is_link( $path ) || ! is_file( $resolved )
 			|| ! str_starts_with( wp_normalize_path( $resolved ), wp_normalize_path( $root ) . '/' ) ) {
-			throw new RuntimeException( __( 'The media file is not available as a local file in the uploads directory.', 'media-upload-replacer' ) );
+			throw new RuntimeException( __( 'The media file is not available as a local file in the uploads directory.', 'media-continuity' ) );
 		}
 		return $resolved;
 	}
@@ -329,7 +329,7 @@ final class Media_Upload_Replacer {
 		$files = array();
 		foreach ( array_unique( $names ) as $name ) {
 			if ( basename( $name ) !== $name ) {
-				throw new RuntimeException( __( 'Invalid file path in the media metadata.', 'media-upload-replacer' ) );
+				throw new RuntimeException( __( 'Invalid file path in the media metadata.', 'media-continuity' ) );
 			}
 			$path = dirname( $attached ) . '/' . $name;
 			if ( file_exists( $path ) ) {
@@ -348,7 +348,7 @@ final class Media_Upload_Replacer {
 	private function filesystem(): WP_Filesystem_Base {
 		global $wp_filesystem;
 		if ( ! $wp_filesystem instanceof WP_Filesystem_Base && ! WP_Filesystem() ) {
-			throw new RuntimeException( __( 'The WordPress filesystem could not be initialized.', 'media-upload-replacer' ) );
+			throw new RuntimeException( __( 'The WordPress filesystem could not be initialized.', 'media-continuity' ) );
 		}
 		return $wp_filesystem;
 	}

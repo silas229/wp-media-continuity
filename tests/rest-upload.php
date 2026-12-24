@@ -43,7 +43,7 @@ class WP_REST_Attachments_Controller {
 	}
 	public function prepare_item_for_response( object $post, WP_REST_Request $request ): WP_REST_Response { return new WP_REST_Response( array( 'id' => $post->ID ) ); }
 }
-class Media_Upload_Replacer {
+class Media_Continuity {
 	public array $matches = array( 7 );
 	public array $calls = array();
 	public function find_attachments( string $name ): array { return $this->matches; }
@@ -62,9 +62,9 @@ function rest_ensure_response( mixed $response ): WP_REST_Response { return $res
 function rest_url( string $path ): string { return 'https://example.test/wp-json/' . $path; }
 function assert_rest( bool $condition, string $message ): void { if ( ! $condition ) { throw new RuntimeException( $message ); } }
 
-require __DIR__ . '/../includes/class-media-rest-upload.php';
-$replacement = new Media_Upload_Replacer();
-$rest = new Media_Upload_Replacer_Rest( $replacement );
+require __DIR__ . '/../includes/class-media-continuity-rest.php';
+$replacement = new Media_Continuity();
+$rest = new Media_Continuity_Rest( $replacement );
 $temp = tempnam( sys_get_temp_dir(), 'media-rest-test-' );
 file_put_contents( $temp, 'test' );
 $GLOBALS['stage_result'] = array( 'file' => $temp, 'type' => 'image/png', 'url' => 'https://example.test/a.png' );
