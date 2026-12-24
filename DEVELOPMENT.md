@@ -1,5 +1,7 @@
 # Development
 
+[![WordPress-Tests](https://github.com/silas229/wp-media-continuity/actions/workflows/tests.yml/badge.svg)](https://github.com/silas229/wp-media-continuity/actions/workflows/tests.yml)
+
 ## Automated WordPress tests
 
 Install Node.js 22.13 or newer and start Docker. From the plugin directory, run:
