@@ -33,29 +33,49 @@ jobs:
       WP_ENV_CORE: WordPress/WordPress#${{ matrix.wordpress }}
       WP_ENV_PHP_VERSION: ${{ matrix.php }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
-          node-version: '24'
           cache: npm
-      - name: Testabhängigkeiten installieren
+      - name: Install test dependencies
         run: npm ci
-      - name: Isoliertes WordPress starten
+      - name: Start isolated WordPress
         run: |
           mkdir -p test-results
           npm run env:start 2>&1 | tee test-results/setup.log
-      - name: Schnell-, Integrations- und HTTP-Tests ausführen
+      - name: Run unit, integration, and HTTP tests
         run: npm test 2>&1 | tee test-results/tests.log
-      - name: WordPress-Protokolle sammeln
+      - name: Collect WordPress logs
         if: failure()
         run: npx wp-env logs --no-watch 2>&1 | tee test-results/wordpress.log
-      - name: Fehlerberichte speichern
+      - name: Save test results
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
-          name: testprotokolle-wp-${{ matrix.wordpress }}-php-${{ matrix.php }}
+          name: wp-${{ matrix.wordpress }}-php-${{ matrix.php }}
           path: test-results/
           retention-days: 7
-      - name: Testumgebung stoppen
+      - name: Stop test environment
         if: always()
         run: npm run env:stop
+
+  release:
+    name: Plugin-Release
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/')
+    needs: tests
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - name: Create plugin ZIP
+        run: |
+          mkdir -p package/media-continuity
+          cp media-continuity.php readme.txt package/media-continuity/
+          cp -R includes package/media-continuity/
+          cd package
+          zip -qr ../media-continuity.zip media-continuity
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" media-continuity.zip --verify-tag --title "$GITHUB_REF_NAME" --generate-notes

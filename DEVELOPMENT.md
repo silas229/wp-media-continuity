@@ -68,6 +68,8 @@ Include only the main plugin PHP file, `readme.txt` and `includes/` in the plugi
 
 Exclude development material: `tests/`, `.git/`, `assets/backup/`, `languages/`, `node_modules/`, `vendor/`, `.github/`, `.wp-env*.json`, `package*.json`, `composer.*`, `phpunit.xml.dist`, test reports and this guide.
 
+Pushing a Git tag runs both WordPress test configurations. If both succeed, the workflow creates a GitHub release for that tag with an installable `media-continuity.zip` and generated release notes. The workflow does not create tags or update version numbers; set the plugin version and stable tag before tagging. If a release already exists for the tag, release creation fails instead of replacing it.
+
 WordPress loads installed language packs for the `media-continuity` text domain. The local translation files are not loaded as a fallback. WordPress.org language packs require the plugin slug and text domain to match; confirm the reported slug `media-upload-replacer` before publishing because it differs from the current text domain.
 
 For WordPress.org, publish the icon files from `assets/` in the SVN repository's top-level `assets` directory, alongside `trunk/`, not inside the plugin ZIP. The original `media` and `replace` icon design is preserved in `assets/backup/`.
