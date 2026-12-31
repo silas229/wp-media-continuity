@@ -10,7 +10,6 @@
  * License: GPL-2.0-or-later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain: media-continuity
- * Domain Path: /languages
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -18,13 +17,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 require_once __DIR__ . '/includes/class-media-continuity.php';
-
-add_action(
-	'init',
-	static function (): void {
-		load_plugin_textdomain( 'media-continuity', false, dirname( plugin_basename( __FILE__ ) ) . '/languages' );
-	}
-);
 
 ( static function (): void {
 	$media_replacement = new Media_Continuity();

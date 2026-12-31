@@ -62,19 +62,12 @@ Keep those variables set for subsequent wp-env commands. Use fresh disposable wp
 
 The setup follows the [WordPress PHPUnit testing guide](https://developer.wordpress.org/news/2025/12/how-to-add-automated-unit-tests-to-your-wordpress-plugin/) and the official [wp-env documentation](https://developer.wordpress.org/block-editor/reference-guides/packages/packages-env/). The HTTP layer deliberately uses no browser automation.
 
-## Translations
-
-Regenerate the translation template and German MO file with WP-CLI:
-
-```sh
-wp i18n make-pot . languages/media-continuity.pot --domain=media-continuity --exclude=tests,vendor,node_modules --skip-js
-wp i18n make-mo languages/media-continuity-de_DE.po
-```
-
 ## Release packages and directory assets
 
-Include only the main plugin PHP file, `readme.txt`, `includes/` and `languages/` in the plugin ZIP, inside a single `media-continuity/` directory.
+Include only the main plugin PHP file, `readme.txt` and `includes/` in the plugin ZIP, inside a single `media-continuity/` directory. Do not include the local `languages/` directory.
 
-Exclude development material: `tests/`, `.git/`, `assets/backup/`, `node_modules/`, `vendor/`, `.github/`, `.wp-env*.json`, `package*.json`, `composer.*`, `phpunit.xml.dist`, test reports and this guide.
+Exclude development material: `tests/`, `.git/`, `assets/backup/`, `languages/`, `node_modules/`, `vendor/`, `.github/`, `.wp-env*.json`, `package*.json`, `composer.*`, `phpunit.xml.dist`, test reports and this guide.
+
+WordPress loads installed language packs for the `media-continuity` text domain. The local translation files are not loaded as a fallback. WordPress.org language packs require the plugin slug and text domain to match; confirm the reported slug `media-upload-replacer` before publishing because it differs from the current text domain.
 
 For WordPress.org, publish the icon files from `assets/` in the SVN repository's top-level `assets` directory, alongside `trunk/`, not inside the plugin ZIP. The original `media` and `replace` icon design is preserved in `assets/backup/`.

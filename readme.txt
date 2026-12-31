@@ -28,7 +28,7 @@ Before overwriting, originals, known image sizes, image-edit backups and relevan
 
 Browser, page or CDN caches may serve old content for unchanged URLs. Stored URLs may change if WordPress scales an image differently.
 
-The plugin has English source strings and includes a German translation. The directory icon combines the `image` and `replace` icons from `@wordpress/icons`.
+The plugin has English source strings. Translations are loaded from installed WordPress language packs. The directory icon combines the `image` and `replace` icons from `@wordpress/icons`.
 
 == Installation ==
 
@@ -45,6 +45,7 @@ See [DEVELOPMENT.md](DEVELOPMENT.md) for the development and testing guide.
 = 1.1.0 =
 * Rename the plugin and technical identifiers to Media Continuity.
 * Preserve existing media replacement behavior and attachment identities.
+* Use WordPress language packs instead of explicitly loading the bundled translation files.
 
 = 1.0.0 =
 * Standalone automatic media replacement including WordPress media and REST media uploads.
